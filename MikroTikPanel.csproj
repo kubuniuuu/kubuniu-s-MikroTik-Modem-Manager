@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Kubuniu-MikroTik-Modem-Manager</AssemblyName>
+    <Product>kubuniu's MikroTik Modem Manager</Product>
+    <Title>kubuniu's MikroTik Modem Manager</Title>
+    <RootNamespace>MikroTikPanel</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/App.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <!-- Small exe: no bundled .NET, only English framework resources, no extra metadata. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Optimize>true</Optimize>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/App.ico"/>
+    <Resource Include="Assets/Operators/*.png;Assets/Operators/*.jpg"/>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="9.0.0"/>
+  </ItemGroup>
+</Project>

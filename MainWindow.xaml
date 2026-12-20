@@ -1,0 +1,128 @@
+<Window x:Class="MikroTikPanel.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="kubuniu's MikroTik Modem Manager"
+ Width="1140" Height="1060" MinWidth="570" MinHeight="530" WindowStartupLocation="CenterScreen"
+ Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" Icon="Assets/App.ico">
+ <!-- The whole layout is designed at 1124 × 1020 and scaled uniformly to the window size (any resolution / DPI). -->
+ <Viewbox Stretch="Uniform" StretchDirection="Both">
+ <Grid Margin="28,22" Width="1068" Height="976">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="0,0,0,22">
+   <StackPanel>
+    <TextBlock Text="kubuniu's MikroTik Modem Manager" FontSize="26" FontWeight="SemiBold"/>
+    <TextBlock x:Name="RouterSummary" Text="Sterowanie modemem LTE / 5G" Style="{StaticResource Caption}" Margin="1,6,0,0"/>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+    <Button x:Name="RestartModemButton" Content="Restart modemu" Click="RestartModem" IsEnabled="False" ToolTip="Restartuje modem komendą AT+CFUN=1,1"/>
+    <Button x:Name="AtChatButton" Content="AT CHAT" Click="OpenAtTerminal" IsEnabled="False" ToolTip="Wysyłaj komendy AT do modemu"/>
+    <Button Content="Połączenie…" Style="{StaticResource Primary}" Click="OpenConnection"/>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="306"/></Grid.ColumnDefinitions>
+   <Viewbox Margin="0,0,18,0" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
+   <Grid Width="744">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18">
+     <StackPanel>
+      <TextBlock Text="Sygnał i temperatura" FontWeight="SemiBold" Margin="0,0,0,12"/>
+      <UniformGrid x:Name="Metrics" Columns="4"/>
+      <Border Height="1" Background="{DynamicResource Line}" Margin="0,10"/>
+      <TextBlock Text="Pasmo podstawowe" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="PrimaryBand" Text="—" Foreground="{DynamicResource Accent}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,12"/>
+      <TextBlock Text="Agregacja (CA)" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="CarrierBands" Text="—" Foreground="{DynamicResource Accent}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="NetworkModeCard" Grid.Row="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18,10" Margin="0,12,0,0">
+     <DockPanel LastChildFill="True">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+       <Button x:Name="MixedModeButton" Content="5G + LTE" Click="SetMixedMode" Padding="16,8"/>
+       <Button x:Name="LteModeButton" Content="Tylko LTE" Click="SetLteMode" Padding="16,8" Margin="0"/>
+      </StackPanel>
+      <TextBlock Text="Tryb sieci" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     </DockPanel>
+    </Border>
+    <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,12,0,0">
+     <DockPanel LastChildFill="True">
+      <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+       <TextBlock Text="Wybór pasm" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="RefreshButton" Content="Odśwież" Click="RefreshBands"/>
+        <Button x:Name="SaveButton" Content="Zapisz pasma" Style="{StaticResource Primary}" Click="SaveBands"/>
+       </StackPanel>
+      </Grid>
+      <StackPanel x:Name="BandGroups"><TextBlock Text="Połącz z modemem, aby wybrać pasma." Style="{StaticResource Caption}"/></StackPanel>
+     </DockPanel>
+    </Border>
+   </Grid>
+   </Viewbox>
+   <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
+   <StackPanel Width="306">
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18">
+     <StackPanel>
+      <TextBlock Text="Połączenie mobilne" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,16"/>
+      <TextBlock Text="Operator / technologia" Style="{StaticResource Caption}"/>
+      <Grid Margin="0,5,0,16">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Border x:Name="OperatorBadge" Width="46" Height="46" CornerRadius="0" Margin="0,0,12,0" VerticalAlignment="Center"
+               Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Visibility="Collapsed" ClipToBounds="True">
+        <Grid>
+         <Image x:Name="OperatorLogo" Stretch="Uniform" Margin="4" RenderOptions.BitmapScalingMode="HighQuality"/>
+         <TextBlock x:Name="OperatorInitials" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+       </Border>
+       <TextBlock x:Name="OperatorText" Grid.Column="1" Text="—" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </Grid>
+      <TextBlock Text="Modem" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="ModelText" Text="—" TextWrapping="Wrap" Margin="0,5,0,16"/>
+      <TextBlock Text="Komórka i interfejs" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="CellText" Text="—" TextWrapping="Wrap" Margin="0,5,0,16"/>
+      <Button x:Name="CellLockButton" Content="Cell lock…" Click="OpenCellLock" HorizontalAlignment="Left"/>
+      <Button x:Name="ScanButton" Content="Skanuj komórki w pobliżu…" Click="OpenScanner" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,16,0,0">
+     <StackPanel>
+      <TextBlock Text="Passthrough / APN" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
+      <StackPanel x:Name="ApnDetails"><TextBlock Text="—" Style="{StaticResource Caption}"/></StackPanel>
+     </StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,16,0,0">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,12">
+       <Button DockPanel.Dock="Right" Content="Klucz API" ToolTip="BTSearch.pl" Click="EditBtsKey" Padding="9,5"/>
+       <TextBlock Text="Lokalizacja BTS" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock x:Name="LocationText" Text="—" TextWrapping="Wrap" LineHeight="21"/>
+      <Button x:Name="MapButton" Content="Otwórz mapę ↗" Click="OpenMap" Margin="0,14,0,0" HorizontalAlignment="Left" IsEnabled="False"/>
+      <Button Content="Wczytaj NetMonster .ntm" Click="ImportNtm" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="10,7"/>
+      <TextBlock x:Name="NtmStatus" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+   </Viewbox>
+  </Grid>
+  <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Margin="0,18,0,0" Padding="0,12,0,0">
+   <DockPanel LastChildFill="True">
+    <Button DockPanel.Dock="Right" Content="Lista supportowanych modemów" Click="OpenSupportedModems" Margin="16,0,0,0" VerticalAlignment="Bottom"/>
+    <WrapPanel VerticalAlignment="Center">
+     <TextBlock x:Name="Status" Text="Otwórz Połączenie, aby wybrać router." Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="650" VerticalAlignment="Center" Margin="0,0,8,0"/>
+     <Button x:Name="RefreshIntervalButton" Content="500 ms ▾" Click="OpenRefreshInterval" Padding="10,5" Margin="0" ToolTip="Wybierz interwał odczytów sygnału">
+      <Button.ContextMenu>
+       <ContextMenu Style="{StaticResource RefreshIntervalMenu}" Background="{DynamicResource Surface}" Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}">
+        <MenuItem Header="100 ms" Tag="100" IsCheckable="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+        <MenuItem Header="250 ms" Tag="250" IsCheckable="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+        <MenuItem Header="500 ms" Tag="500" IsCheckable="True" IsChecked="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+        <MenuItem Header="1 s" Tag="1000" IsCheckable="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+        <MenuItem Header="2 s" Tag="2000" IsCheckable="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+        <MenuItem Header="5 s" Tag="5000" IsCheckable="True" Click="SelectRefreshInterval" Style="{StaticResource RefreshIntervalItem}"/>
+       </ContextMenu>
+      </Button.ContextMenu>
+     </Button>
+    </WrapPanel>
+   </DockPanel>
+  </Border>
+ </Grid>
+ </Viewbox>
+</Window>
